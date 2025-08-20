@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Vocabulary</title>
+  <style>
+    :root {
+      --bg: #f9fafb;
+      --text: #111827;
+      --card: #ffffff;
+      --button: #2563eb;
+      --button-text: #ffffff;
+    }
+
+    body.dark {
+      --bg: #111827;
+      --text: #f9fafb;
+      --card: #1f2937;
+      --button: #3b82f6;
+      --button-text: #f9fafb;
+    }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+      transition: background 0.3s, color 0.3s;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      max-width: 500px;   /* 🔹 make it narrow */
+      width: 100%;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    #theme-toggle {
+      cursor: pointer;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      background: var(--card);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    #search {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 20px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    #search:focus {
+      border-color: #2563eb;
+    }
+
+    #word-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    #word-list li {
+      background: var(--card);
+      margin: 8px 0;
+      padding: 12px;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+      transition: background 0.3s;
+    }
+
+    #add-section {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+    }
+
+    #add-input {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+    }
+
+    #add-btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: var(--button);
+      color: var(--button-text);
+      cursor: pointer;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📖 My Vocabulary</h1>
+      <button id="theme-toggle">🌙</button>
+    </header>
+
+    <input type="text" id="search" placeholder="Search for a word...">
+
+    <ul id="word-list"></ul>
+
+    <div id="add-section">
+      <input type="text" id="add-input" placeholder="Enter new word">
+      <button id="add-btn">Add Word</button>
+    </div>
+  </div>
+
+  <script>
+    const themeToggle = document.getElementById("theme-toggle");
+    const root = document.body;
+
+    if (localStorage.getItem("theme") === "dark") {
+      root.classList.add("dark");
+      themeToggle.textContent = "☀️";
+    }
+
+    themeToggle.addEventListener("click", () => {
+      root.classList.toggle("dark");
+      if (root.classList.contains("dark")) {
+        localStorage.setItem("theme", "dark");
+        themeToggle.textContent = "☀️";
+      } else {
+        localStorage.setItem("theme", "light");
+        themeToggle.textContent = "🌙";
+      }
+    });
+
+    const wordList = document.getElementById("word-list");
+    const addInput = document.getElementById("add-input");
+    const addBtn = document.getElementById("add-btn");
+    const search = document.getElementById("search");
+
+    let words = JSON.parse(localStorage.getItem("words")) || [];
+
+    function renderWords(filter = "") {
+      wordList.innerHTML = "";
+      words
+        .filter(word => word.toLowerCase().includes(filter.toLowerCase()))
+        .forEach(word => {
+          const li = document.createElement("li");
+          li.textContent = word;
+          wordList.appendChild(li);
+        });
+    }
+
+    addBtn.addEventListener("click", () => {
+      const word = addInput.value.trim();
+      if (word) {
+        words.push(word);
+        localStorage.setItem("words", JSON.stringify(words));
+        addInput.value = "";
+        renderWords();
+      }
+    });
+
+    search.addEventListener("input", (e) => {
+      renderWords(e.target.value);
+    });
+
+    renderWords();
+  </script>
+</body>
+</html>
